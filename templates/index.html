@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BigQuery Release Notes & Share Hub</title>
+    <!-- Meta Descriptions for SEO -->
+    <meta name="description" content="Explore the latest Google Cloud BigQuery release notes in a clean, modern dashboard. Select, preview, and easily tweet key product updates on X.">
+    <!-- Main Style Link -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="logo-section">
+                <div class="logo-icon">BQ</div>
+                <div class="logo-text">
+                    <h1>BigQuery Release Hub</h1>
+                    <p>Track updates & share to X</p>
+                </div>
+            </div>
+            
+            <div class="header-actions">
+                <div class="status-info" id="status-info">
+                    <span>Checking Feed...</span>
+                </div>
+                <button class="btn btn-primary" id="btn-refresh">
+                    <!-- Loading Spinner SVG -->
+                    <span class="spinner" id="refresh-spinner"></span>
+                    <!-- Refresh Icon SVG -->
+                    <svg class="btn-icon" id="refresh-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
+                    </svg>
+                    <span>Refresh</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Layout Grid -->
+        <main class="main-layout">
+            <!-- Feed Section -->
+            <section class="feed-section" aria-label="BigQuery Releases Feed">
+                <!-- Search & Filters -->
+                <div class="filter-bar">
+                    <div class="search-wrapper">
+                        <!-- Search Icon -->
+                        <span class="search-icon">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="11" cy="11" r="8"></circle>
+                                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                            </svg>
+                        </span>
+                        <input type="text" id="search-input" class="search-input" placeholder="Search updates (e.g. Gemini, ML, storage)..." aria-label="Search release notes">
+                    </div>
+                    
+                    <div class="filter-group" id="filter-group" aria-label="Filter by release type">
+                        <button class="filter-badge active" data-filter="all">All</button>
+                        <button class="filter-badge" data-filter="feature">Features</button>
+                        <button class="filter-badge" data-filter="breaking">Breaking</button>
+                        <button class="filter-badge" data-filter="issue">Issues</button>
+                        <button class="filter-badge" data-filter="change">Changes</button>
+                        <button class="filter-badge" data-filter="announcement">Announcements</button>
+                        <button class="filter-badge" data-filter="deprecated">Deprecated</button>
+                        <button class="filter-badge" data-filter="fix">Fixes</button>
+                    </div>
+                </div>
+
+                <!-- Feed Items List -->
+                <div class="feed-list" id="feed-list" role="feed">
+                    <!-- Skeleton Loader initially visible -->
+                    <div class="skeleton-card">
+                        <div class="card-header">
+                            <div class="skeleton-item skeleton-badge"></div>
+                            <div class="skeleton-item skeleton-date"></div>
+                        </div>
+                        <div class="skeleton-item skeleton-title"></div>
+                        <div class="skeleton-item skeleton-p1"></div>
+                        <div class="skeleton-item skeleton-p2"></div>
+                        <div class="skeleton-item skeleton-p3"></div>
+                    </div>
+                    <div class="skeleton-card">
+                        <div class="card-header">
+                            <div class="skeleton-item skeleton-badge"></div>
+                            <div class="skeleton-item skeleton-date"></div>
+                        </div>
+                        <div class="skeleton-item skeleton-title"></div>
+                        <div class="skeleton-item skeleton-p1"></div>
+                        <div class="skeleton-item skeleton-p2"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Sidebar / Tweet Composer Section -->
+            <aside class="sidebar-section" id="sidebar-section" aria-label="Tweet Composer Panel">
+                <div class="sidebar-header">
+                    <!-- X Logo SVG -->
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+                    </svg>
+                    <h2 class="sidebar-title">Share on X</h2>
+                </div>
+
+                <div class="sidebar-content">
+                    <!-- Placeholder State (No Selection) -->
+                    <div class="composer-placeholder" id="composer-placeholder">
+                        <div class="composer-placeholder-icon">
+                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M12 20h9M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+                            </svg>
+                        </div>
+                        <h3>No Update Selected</h3>
+                        <p>Select any release note card on the left to draft and customize a tweet about it.</p>
+                    </div>
+
+                    <!-- Active Composer Panel -->
+                    <div class="composer-panel" id="composer-panel">
+                        <!-- Tweet composer text card -->
+                        <div class="tweet-box-card">
+                            <div class="tweet-box-header">
+                                <div class="tweet-avatar">BQ</div>
+                                <div class="tweet-user-info">
+                                    <span class="tweet-display-name">BigQuery News</span>
+                                    <span class="tweet-handle">@bq_release_hub</span>
+                                </div>
+                            </div>
+
+                            <textarea id="tweet-text" class="tweet-textarea" placeholder="What's happening?" aria-label="Tweet text composer"></textarea>
+
+                            <div class="tweet-box-footer">
+                                <div class="tweet-char-counter" id="tweet-char-counter">
+                                    <!-- Circular Progress SVG -->
+                                    <svg class="progress-ring" width="24" height="24">
+                                        <circle class="progress-ring__bg" stroke="rgba(255,255,255,0.1)" stroke-width="2" fill="transparent" r="9" cx="12" cy="12"/>
+                                        <circle class="progress-ring__circle" id="progress-circle" stroke="#1d9bf0" stroke-width="2" stroke-linecap="round" fill="transparent" r="9" cx="12" cy="12"/>
+                                    </svg>
+                                    <span id="char-count-text">280</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Template Selector Options -->
+                        <div class="templates-section">
+                            <span class="section-label">Tweet Templates</span>
+                            <div class="template-options">
+                                <button class="template-btn active" data-template="standard">
+                                    <strong>📢 Standard</strong> - Headline, summary & link
+                                </button>
+                                <button class="template-btn" data-template="bullet">
+                                    <strong>🚀 Hype</strong> - Catchy emoji header & tags
+                                </button>
+                                <button class="template-btn" data-template="short">
+                                    <strong>⚡ Short</strong> - Minimalist statement & link
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Publish action -->
+                        <div class="tweet-btn-wrapper">
+                            <button class="btn btn-tweet" id="btn-share-tweet">
+                                <span>Tweet this Update</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+        </main>
+    </div>
+
+    <!-- Responsive Sidebar Backdrop -->
+    <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+    <!-- Main JavaScript Link -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
